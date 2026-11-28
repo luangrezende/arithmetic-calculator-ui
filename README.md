@@ -17,30 +17,35 @@ A modern, responsive web application for performing arithmetic calculations with
 - **Credit System**: Manage account balance and operation costs
 - **Operation History**: View, search, and delete past operations
 - **Responsive Design**: Fully responsive UI with mobile-first approach
-- **Dark Mode**: Toggle between light and dark themes
+- **Dark Mode**: Toggle between light and dark themes with the theme toggle in the header
 - **Real-time Updates**: Live balance updates and operation results
 
 ## Architecture
 
-This project follows a modular architecture with clear separation of concerns:
+Single-page application built with Vite, React 18 and MUI + Tailwind CSS. Source layout (see [Project Structure](#project-structure) for details):
 
 ```
-├── src/
-│   ├── components/     - Reusable UI components
-│   ├── features/       - Feature-specific components and logic
-│   ├── layouts/        - Page layouts and navigation
-│   ├── sections/       - Page sections and views
-│   ├── services/       - API integration and external services
-│   ├── hooks/          - Custom React hooks
-│   ├── utils/          - Utility functions and helpers
-│   └── theme/          - Theme configuration and constants
+src/
+├── components/   - Reusable UI components
+├── config/       - API base URL and endpoint constants
+├── context/      - Auth, balance, notifications and theme contexts
+├── contexts/     - Toast context
+├── features/     - Feature modules (add-credit, auth)
+├── hooks/        - Custom React hooks
+├── layouts/      - Auth, dashboard and simple layouts
+├── models/       - TypeScript models
+├── pages/        - Route-level pages
+├── routes/       - Router sections and helpers
+├── sections/     - Page sections and views
+├── services/     - API (axios) services
+├── theme/        - Theme configuration
+└── utils/        - Utility functions and helpers
 ```
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) (v18.0.0 or higher)
+- [Node.js](https://nodejs.org/) v20, as pinned in `.nvmrc` (`package.json` requires >=18; CI uses 20)
 - [npm](https://www.npmjs.com/) or [yarn](https://yarnpkg.com/)
-- [Docker](https://www.docker.com/products/docker-desktop) (optional, for containerized development)
 - Modern web browser with ES6+ support
 
 ## Getting Started
@@ -97,57 +102,41 @@ The application will be available at `http://localhost:3040`.
    yarn preview
    ```
 
-## Running with Docker
-
-### 1. Build the Docker Image
-
-```bash
-docker build -t arithmetic-calculator-ui .
-```
-
-### 2. Run the Docker Container
-
-```bash
-docker run -p 3040:3040 arithmetic-calculator-ui
-```
-
-The application will be accessible at `http://localhost:3040`.
-
 ## Project Structure
 
 ```
 arithmetic-calculator-ui/
 ├── public/             - Static assets
 ├── src/
-│   ├── components/     - Reusable UI components
-│   │   ├── modern-button/
-│   │   ├── modern-input/
-│   │   ├── modern-select/
-│   │   └── ...
-│   ├── features/       - Feature modules
-│   │   ├── auth/       - Authentication features
-│   │   └── operation/  - Operation features
-│   ├── layouts/        - Layout components
-│   │   ├── auth/       - Authentication layout
-│   │   └── dashboard/  - Main application layout
-│   ├── sections/       - Page sections
-│   │   └── operation/  - Operation management
-│   ├── services/       - API services
-│   │   ├── auth.service.ts
-│   │   └── operation.service.ts
+│   ├── components/     - Reusable UI components (modern-button, modern-input, theme-toggle, ...)
+│   ├── config/         - api-config.ts (base URL and endpoints)
+│   ├── context/        - auth, balance, notifications and theme contexts
+│   ├── contexts/       - toast context
+│   ├── features/
+│   │   ├── add-credit/ - Add-credit components
+│   │   └── auth/       - Sign-in, sign-up and forgot-password
 │   ├── hooks/          - Custom hooks
-│   ├── utils/          - Utilities
-│   └── theme/          - Theme configuration
+│   ├── layouts/        - auth, dashboard and simple layouts
+│   ├── models/         - bank-account, dashboard, operation-record, user
+│   ├── pages/          - home (dashboard), operation, not-found, session-expired
+│   ├── routes/         - Route sections and helpers
+│   ├── sections/       - error, operation and overview views
+│   ├── services/
+│   │   ├── api/        - auth-service.ts, balance-service.ts, operation-service.ts
+│   │   └── axios/      - axios-interceptor.ts
+│   ├── theme/          - Theme configuration
+│   └── utils/          - Utilities
 ├── .env.example        - Environment variables template
 ├── .eslintrc.cjs       - ESLint configuration
-├── .prettierignore     - Prettier ignore file
-├── .gitignore          - Git ignore file
+├── .nvmrc              - Node version (20)
 ├── index.html          - Main HTML file
 ├── package.json        - Project dependencies
 ├── tsconfig.json       - TypeScript configuration
 ├── tailwind.config.js  - Tailwind CSS configuration
+├── vercel.json         - SPA rewrite rules
 ├── vite.config.ts      - Vite configuration
-└── README.md           - Project documentation
+├── LICENSE             - MIT license of this project
+└── LICENSE.md          - MIT license of the Minimal UI template
 ```
 
 ## Available Scripts
@@ -156,7 +145,10 @@ arithmetic-calculator-ui/
 - `npm run build` - Build for production
 - `npm run preview` - Preview production build
 - `npm run lint` - Run ESLint
+- `npm run lint:fix` - Run ESLint with autofix
 - `npm run type-check` - Run TypeScript type checking
+- `npm run fm:check` / `npm run fm:fix` - Check / apply Prettier formatting
+- `npm run dev:host` - Start development server exposed on the network
 
 ## Key Features
 
@@ -180,7 +172,7 @@ arithmetic-calculator-ui/
 
 ### UI/UX Features
 - Responsive design for all screen sizes
-- Dark mode support
+- Dark/light theme toggle (`src/components/theme-toggle`)
 - Loading states and error handling
 - Toast notifications
 - Keyboard navigation support
@@ -188,27 +180,19 @@ arithmetic-calculator-ui/
 
 ## API Integration
 
-The application integrates with the Arithmetic Calculator API:
+The application integrates with the Arithmetic Calculator APIs (user and operation), defined in `src/config/api-config.ts`:
 
-- **Base URL**: Configured via `VITE_API_URL` environment variable
+- **Base URL**: Configured via the `VITE_API_BASE_URL` environment variable (defaults to `http://localhost:3000`)
 - **Authentication**: Bearer token in Authorization header
 - **Endpoints**:
-  - `/auth/*` - Authentication endpoints
-  - `/operation/*` - Operation management
-  - `/account/*` - Account and balance management
+  - `/api/auth/login`, `/api/auth/logout`, `/api/auth/refresh`, `/api/auth/register` - Authentication
+  - `/api/user/profile` - User profile
+  - `/api/user/account/balance` - Account balance
+  - `/api/operation/types`, `/api/operation/records`, `/api/operation/dashboard` - Operations
 
 ## Testing
 
-```bash
-# Run unit tests
-npm run test
-
-# Run tests with coverage
-npm run test:coverage
-
-# Run tests in watch mode
-npm run test:watch
-```
+There are no automated tests yet. `npm test` is a placeholder that prints "No tests specified" and exits successfully. CI runs lint, type check and build.
 
 ## Browser Support
 
@@ -236,6 +220,8 @@ This project uses:
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+The UI is based on the Minimal UI template, which is also MIT licensed and kept in [LICENSE.md](LICENSE.md) (Copyright (c) 2021 Minimal UI). Both license files must be preserved.
 
 ## Acknowledgements
 

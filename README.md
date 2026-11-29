@@ -10,6 +10,8 @@
 
 A modern, responsive web application for performing arithmetic calculations with user authentication, credit management, and operation history. Built with React, TypeScript, and Tailwind CSS.
 
+Part of the Arithmetic Calculator system: **UI** (React, this repo) · [User API](https://github.com/luangrezende/arithmetic-calculator-user-api) (sign-up, JWT login, accounts) · [Operation API](https://github.com/luangrezende/arithmetic-calculator-operation-api) (the calculations).
+
 ## Features
 
 - **User Authentication**: Secure login, registration, and session management
